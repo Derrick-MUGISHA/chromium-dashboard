@@ -96,6 +96,8 @@ threading.Thread._delete = safe_delete  # type: ignore
 if not settings.UNIT_TEST_MODE and not settings.DEV_MODE:
     import google.cloud.logging
 
+import utils.transport
+import utils.session
     client = google.cloud.logging.Client()
     client.setup_logging()
 
