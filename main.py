@@ -30,6 +30,7 @@ from api import (
     feature_links_api,
     featurelist_api,
     features_api,
+    gates_api,
     intents_api,
     login_api,
     logout_api,
@@ -95,6 +96,8 @@ threading.Thread._delete = safe_delete  # type: ignore
 if not settings.UNIT_TEST_MODE and not settings.DEV_MODE:
     import google.cloud.logging
 
+import utils.transport
+import utils.session
     client = google.cloud.logging.Client()
     client.setup_logging()
 
@@ -160,6 +163,8 @@ api_routes: list[Route] = [
         reviews_api.GatesAPI,
     ),
     Route(f'{API_BASE}/gates', reviews_api.GatesBatchAPI),
+    Route(f'{API_BASE}/gatedefs', gates_api.GatesAdminAPI),
+    Route(f'{API_BASE}/gatedefs/<int:id>', gates_api.GatesAdminAPI),
     Route(f'{API_BASE}/gates/pending', reviews_api.PendingGatesAPI),
     Route(
         f'{API_BASE}/features/<int:feature_id>/approvals/comments',
@@ -388,6 +393,10 @@ spa_page_routes = [
         defaults={'require_signin': True, 'is_enterprise_page': True},
     ),
     # Admin pages
+    Route(
+        '/admin/gates',
+        defaults={'require_admin_site': True, 'require_signin': True},
+    ),
     Route(
         '/admin/feature_links',
         defaults={'require_admin_site': True, 'require_signin': True},
